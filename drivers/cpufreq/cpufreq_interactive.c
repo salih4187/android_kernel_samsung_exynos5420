@@ -1665,6 +1665,11 @@ static void cpufreq_interactive_nop_timer(unsigned long data)
 {
 }
 
+unsigned int cpufreq_interactive_get_hispeed_freq(void)
+{
+	return hispeed_freq;
+}
+
 static int __init cpufreq_interactive_init(void)
 {
 	unsigned int i;

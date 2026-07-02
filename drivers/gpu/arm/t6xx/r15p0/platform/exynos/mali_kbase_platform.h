@@ -180,6 +180,9 @@ typedef struct _gpu_dvfs_info {
 	int mem_freq;
 	int int_freq;
 	int cpu_freq;
+#if defined(CONFIG_ARM_EXYNOS_MP_CPUFREQ)
+	int kfc_freq;
+#endif
 	int cpu_max_freq;
 } gpu_dvfs_info;
 

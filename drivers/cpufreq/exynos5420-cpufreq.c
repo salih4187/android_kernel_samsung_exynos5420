@@ -24,8 +24,6 @@
 
 #include <plat/clock.h>
 
-#include <mach/sec_debug.h>
-
 #define CPUFREQ_LEVEL_END_CA7	(L14 + 1)
 #define CPUFREQ_LEVEL_END_CA15	(L22 + 1)
 
@@ -50,12 +48,6 @@ static struct clk *fout_kpll;
 static struct clk *mx_mspll_cpu;
 static struct clk *mx_mspll_kfc;
 static struct clk *fout_spll;
-
-struct cpufreq_clkdiv {
-	unsigned int	index;
-	unsigned int	clkdiv;
-	unsigned int	clkdiv1;
-};
 
 static unsigned int exynos5420_volt_table_CA7[CPUFREQ_LEVEL_END_CA7];
 static unsigned int exynos5420_volt_table_CA15[CPUFREQ_LEVEL_END_CA15];
@@ -117,13 +109,13 @@ static unsigned int clkdiv_cpu0_5420_CA7[CPUFREQ_LEVEL_END_CA7][5] = {
 	 */
 
 	/* ARM L0: 1.6GHz */
-	{ 0, 3, 7, 5, 3 },
+	{ 0, 2, 7, 5, 3 },
 
 	/* ARM L1: 1.5GMHz */
-	{ 0, 3, 7, 5, 3 },
+	{ 0, 2, 7, 5, 3 },
 
 	/* ARM L2: 1.4GMHz */
-	{ 0, 3, 7, 5, 3 },
+	{ 0, 2, 7, 5, 3 },
 
 	/* ARM L3: 1.3GHz */
 	{ 0, 2, 7, 5, 3 },
@@ -169,37 +161,37 @@ static unsigned int clkdiv_cpu0_5420_CA15[CPUFREQ_LEVEL_END_CA15][7] = {
 	 */
 
 	/* ARM L0: 2.4GHz */
-	{ 5, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L1: 2.3GHz */
-	{ 5, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L2: 2.2GHz */
-	{ 5, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L3: 2.1GHz */
-	{ 4, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L4: 2.0GHz */
-	{ 4, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L5: 1.9GHz */
-	{ 4, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L6: 1.8GHz */
-	{ 4, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L7: 1.7GHz */
-	{ 3, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L8: 1.6GHz */
-	{ 3, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L9: 1.5GHz */
-	{ 3, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L10: 1.4GHz */
-	{ 3, 7, 7, 3, 0 },
+	{ 2, 7, 7, 3, 0 },
 
 	/* ARM L11: 1.3GHz */
 	{ 2, 7, 7, 3, 0 },
@@ -346,7 +338,7 @@ static unsigned int exynos5420_kpll_pms_table_CA7[CPUFREQ_LEVEL_END_CA7] = {
 	((175 << 16) | (3 << 8) | (0x1)),
 
 	/* KPLL FOUT L10: 600MHz */
-	((200 << 16) | (2 << 8) | (0x2)),
+	((100 << 16) | (2 << 8) | (0x1)),
 
 	/* KPLL FOUT L11: 500MHz */
 	((250 << 16) | (3 << 8) | (0x2)),
@@ -355,7 +347,7 @@ static unsigned int exynos5420_kpll_pms_table_CA7[CPUFREQ_LEVEL_END_CA7] = {
 	((200 << 16) | (3 << 8) | (0x2)),
 
 	/* KPLL FOUT L13: 300MHz */
-	((200 << 16) | (2 << 8) | (0x3)),
+	((100 << 16) | (2 << 8) | (0x2)),
 
 	/* KPLL FOUT L14: 200MHz */
 	((200 << 16) | (3 << 8) | (0x3)),
@@ -417,7 +409,7 @@ static unsigned int exynos5420_apll_pms_table_CA15[CPUFREQ_LEVEL_END_CA15] = {
 	((175 << 16) | (3 << 8) | (0x1)),
 
 	/* APLL FOUT L18: 600MHz */
-	((200 << 16) | (2 << 8) | (0x2)),
+	((100 << 16) | (2 << 8) | (0x1)),
 
 	/* APLL FOUT L19: 500MHz */
 	((250 << 16) | (3 << 8) | (0x2)),
@@ -426,7 +418,7 @@ static unsigned int exynos5420_apll_pms_table_CA15[CPUFREQ_LEVEL_END_CA15] = {
 	((200 << 16) | (3 << 8) | (0x2)),
 
 	/* APLL FOUT L21: 300MHz */
-	((200 << 16) | (2 << 8) | (0x3)),
+	((100 << 16) | (2 << 8) | (0x2)),
 
 	/* APLL FOUT L22: 200MHz */
 	((200 << 16) | (3 << 8) | (0x3)),
@@ -465,7 +457,7 @@ static const unsigned int asv_voltage_5420_CA15[CPUFREQ_LEVEL_END_CA15] = {
 	1200000,	/* L7  1700 */
 	1200000,	/* L8  1600 */
 	1100000,	/* L9  1500 */
-	1100000,	/* L10 1400 */
+	1100000,	/* L10  1400 */
 	1100000,	/* L11 1300 */
 	1000000,	/* L12 1200 */
 	1000000,	/* L13 1100 */
@@ -476,7 +468,7 @@ static const unsigned int asv_voltage_5420_CA15[CPUFREQ_LEVEL_END_CA15] = {
 	 900000,	/* L18  600 */
 	 900000,	/* L19  500 */
 	 900000,	/* L20  400 */
-	 900000,	/* L21  300 */
+	 900000,	/* L22  300 */
 	 900000,	/* L22  200 */
 };
 
@@ -544,23 +536,6 @@ static int exynos5420_bus_table_CA15[CPUFREQ_LEVEL_END_CA15] = {
 	400000,	/* 400 MHz */
 	400000,	/* 300 MHz */
 	400000,	/* 200 MHz */
-};
-
-static void exynos5420_set_ema_CA15(unsigned int target_volt)
-{
-	unsigned int tmp;
-
-	tmp = __raw_readl(EXYNOS54XX_ARM_EMA_CTRL);
-
-	if ((target_volt <= EXYNOS54XX_ARM_EMA_BASE_VOLT) &&
-			(tmp & ~EXYNOS54XX_ARM_WAS_ENABLE)) {
-		tmp |= EXYNOS54XX_ARM_WAS_ENABLE;
-		__raw_writel(tmp, EXYNOS54XX_ARM_EMA_CTRL);
-	} else if ((target_volt > EXYNOS54XX_ARM_EMA_BASE_VOLT) &&
-			(tmp & EXYNOS54XX_ARM_WAS_ENABLE)) {
-		tmp &= ~EXYNOS54XX_ARM_WAS_ENABLE;
-		__raw_writel(tmp, EXYNOS54XX_ARM_EMA_CTRL);
-	}
 };
 
 static void exynos5420_set_clkdiv_CA7(unsigned int div_index)
@@ -759,10 +734,6 @@ static void exynos5420_set_frequency_CA7(unsigned int old_index,
 {
 	unsigned int tmp;
 
-	sec_debug_aux_log(SEC_DEBUG_AUXLOG_CPU_BUS_CLOCK_CHANGE,
-			"old:%7d new:%7d (A7)",
-			exynos5420_freq_table_CA7[old_index].frequency, exynos5420_freq_table_CA7[new_index].frequency);
-
 	if (old_index > new_index) {
 		if (!exynos5420_pms_change_CA7(old_index, new_index)) {
 			/* 1. Change the system clock divider values */
@@ -818,9 +789,6 @@ static void exynos5420_set_frequency_CA15(unsigned int old_index,
 {
 	unsigned int tmp;
 
-	sec_debug_aux_log(SEC_DEBUG_AUXLOG_CPU_BUS_CLOCK_CHANGE,
-			"old:%7d new:%7d (A15)",
-			exynos5420_freq_table_CA15[old_index].frequency, exynos5420_freq_table_CA15[new_index].frequency);
 	if (old_index > new_index) {
 		if (!exynos5420_pms_change_CA15(old_index, new_index)) {
 			/* 1. Change the system clock divider values */
@@ -1114,7 +1082,6 @@ int __init exynos5_cpufreq_CA15_init(struct exynos_dvfs_info *info)
 	info->volt_table = exynos5420_volt_table_CA15;
 	info->freq_table = exynos5420_freq_table_CA15;
 	info->set_freq = exynos5420_set_frequency_CA15;
-	//info->set_ema = exynos5420_set_ema_CA15;
 	info->need_apll_change = exynos5420_pms_change_CA15;
 
 #ifdef ENABLE_CLKOUT

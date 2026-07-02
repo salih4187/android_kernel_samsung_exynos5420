@@ -461,6 +461,18 @@ static int __cpuinit exynos4_local_timer_setup(struct clock_event_device *evt)
 		case 3:
 			mct_lx_irq = EXYNOS5_IRQ_MCT_L3;
 			break;
+		case 4:
+			mct_lx_irq = EXYNOS5_IRQ_MCT_L4;
+			break;
+		case 5:
+			mct_lx_irq = EXYNOS5_IRQ_MCT_L5;
+			break;
+		case 6:
+			mct_lx_irq = EXYNOS5_IRQ_MCT_L6;
+			break;
+		case 7:
+			mct_lx_irq = EXYNOS5_IRQ_MCT_L7;
+			break;
 		}
 
 		evt->irq = mct_lx_irq;

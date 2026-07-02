@@ -49,10 +49,6 @@ config ARM_S5PV210_CPUFREQ
 
 	  If in doubt, say N.
 
-choice
-	prompt "ARM exynos cpufreq switching model"
-	default ARM_EXYNOS_CPUFREQ
-
 config ARM_EXYNOS_CPUFREQ
 	bool "SAMSUNG EXYNOS SoCs"
 	depends on ARCH_EXYNOS
@@ -69,7 +65,16 @@ config ARM_EXYNOS_IKS_CPUFREQ
 	  EXYNOS SoCs.
 
 	  If in doubt, say N.
-endchoice
+
+config ARM_EXYNOS_MP_CPUFREQ
+	bool "SAMSUNG EXYNOS SoCs for MP"
+	depends on ARCH_EXYNOS
+	depends on SCHED_HMP
+	help
+	  This adds the MP CPUFreq driver common part for Samsung
+	  EXYNOS SoCs.
+
+	  If in doubt, say N.
 
 choice
 	prompt "Inkernel Switcher operation mode"
